@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HabitBloom 🌸</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+font-family:'Segoe UI',sans-serif;
+background:linear-gradient(135deg,#fff0f5,#f0eaff,#e8f8ff);
+color:#44354f;min-height:100vh;padding:20px;
+transition:.4s;overflow-x:hidden
+}
+body.dark{background:linear-gradient(135deg,#211b32,#302344,#192b3b);color:#fff}
+.blob{position:fixed;border-radius:50%;filter:blur(5px);opacity:.35;z-index:-1;animation:float 9s infinite alternate}
+.b1{width:230px;height:230px;background:#ff9fc5;top:5%;left:-80px}
+.b2{width:260px;height:260px;background:#b7a4ff;right:-100px;top:45%}
+.b3{width:180px;height:180px;background:#9ee8e0;bottom:0;left:30%}
+@keyframes float{to{transform:translate(35px,-40px) scale(1.15)}}
+.container{max-width:900px;margin:auto}
+header{text-align:center;padding:25px 10px}
+header h1{font-size:2.5rem;color:#b45d91;animation:pop 1s}
+.dark header h1{color:#ffafd3}
+header p{margin-top:8px}
+@keyframes pop{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+.topbar{display:flex;justify-content:flex-end;margin-bottom:15px}
+button{border:0;cursor:pointer;font:inherit}
+.theme{padding:10px 16px;border-radius:25px;background:#7655a8;color:white}
+.card{
+background:rgba(255,255,255,.78);padding:22px;
+border-radius:22px;margin:17px 0;
+box-shadow:0 8px 25px #78618b18;
+transition:.3s;animation:appear .7s
+}
+.dark .card{background:rgba(55,43,75,.9);color:white}
+.card:hover{transform:translateY(-3px)}
+@keyframes appear{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+h2{font-size:1.3rem;margin-bottom:15px;color:#a65b91}
+.dark h2{color:#ffafd3}
+input{padding:11px;border:1px solid #e4c6df;border-radius:12px;font:inherit;min-width:0}
+.addrow{display:flex;gap:8px;margin:12px 0}
+.addrow input{flex:1}
+.addbtn{background:#b66b9d;color:white;padding:10px 17px;border-radius:12px}
+.habit{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #eaddeb}
+.habit span{flex:1}
+.habit input{accent-color:#b66b9d;width:18px;height:18px}
+.delete{background:#ffe0eb;color:#a04470;padding:6px 10px;border-radius:9px}
+.progressbar{height:13px;background:#f0dce9;border-radius:20px;overflow:hidden;margin:12px 0}
+.progressfill{height:100%;width:0;background:linear-gradient(90deg,#f18fbd,#a68aff);border-radius:20px;transition:.5s}
+.stats{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.stat{background:#f9e8f2;padding:13px;border-radius:15px;text-align:center;flex:1}
+.dark .stat{background:#493958}
+.stat strong{display:block;font-size:1.4rem;color:#ad6397}
+.week{display:flex;justify-content:space-around;align-items:end;height:145px;gap:9px;margin-top:15px}
+.day{flex:1;text-align:center;font-size:.8rem}
+.bar{height:100px;background:#f0e5f1;border-radius:10px;display:flex;align-items:end;overflow:hidden}
+.barfill{width:100%;height:0;background:linear-gradient(#d58bc1,#a18ae9);border-radius:10px;transition:height .5s}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<div class="container">
+<div class="topbar"><button class="theme" id="themeBtn">🌙 Dark Mode</button></div>
+<header>
+<h1>🌸 HabitBloom</h1>
+<p>Small habits, beautiful changes.</p>
+</header>
+
+<section class="card">
+<h2>🌷 Today's Habits</h2>
+<div class="addrow">
+<input id="habitInput" placeholder="Add a new habit...">
+<button class="addbtn" id="addHabit">+ Add</button>
+</div>
+<div id="habitList"></div>
+</section>
+
+<section class="card">
+<h2>✨ Daily Progress</h2>
+<div class="stats">
+<div class="stat"><strong id="percent">0%</strong>Completed</div>
+<div class="stat"><strong id="completed">0</strong>Done</div>
+<div class="stat"><strong id="total">0</strong>Total</div>
+</div>
+<div class="progressbar"><div class="progressfill" id="progressFill"></div></div>
+<p id="progressMessage">Every little step counts! 🌱</p>
+</section>
+
+<section class="card">
+<h2>📊 Weekly Growth</h2>
+<p>Your daily habit completion history.</p>
+<div class="week" id="weekChart"></div>
+</section>
+
+<section class="card">
+<h2>💧 Water Tracker</h2>
+<p>Stay hydrated throughout the day!</p>
+<div class="stats" style="margin:15px 0">
+<div class="stat"><strong id="waterCount">0 / 8</strong>Glasses</div>
+</div>
+<div class="addrow">
+<button class="addbtn" id="waterMinus">−</button>
+<button class="addbtn" id="waterPlus">+ Add a glass 💧</button>
+</div>
+<div class="progressbar"><div class="progressfill" id="waterFill"></div></div>
+</section>
+
+<section class="card">
+<h2>📖 Reading Tracker</h2>
+<p>How many minutes did you read today?</p>
+<div class="addrow">
+<input type="number" id="readingInput" min="0" placeholder="Minutes">
+<button class="addbtn" id="saveReading">Save</button>
+</div>
+<p id="readingResult">Your reading time: 0 minutes 📚</p>
+</section>
+
+<section class="card">
+<h2>🏆 Achievements</h2>
+<div class="stats">
+<div class="stat"><strong id="badge1">🔒</strong>First Habit</div>
+<div class="stat"><strong id="badge2">🔒</strong>All Done</div>
+<div class="stat"><strong id="badge3">🔒</strong>Hydration</div>
+</div>
+</section>
+
+<section class="card" style="text-align:center">
+<h2>💗 Keep Growing!</h2>
+<p>Progress is progress, no matter how small.</p>
+<p style="margin-top:12px">Made with 🌸 and positivity</p>
+</section>
+</div>
+
+<script>
+
+const $ = id => document.getElementById(id);
+
+let habits = JSON.parse(localStorage.getItem("hb_habits") || "[]");
+let water = Number(localStorage.getItem("hb_water") || 0);
+let reading = Number(localStorage.getItem("hb_reading") || 0);
+let history = JSON.parse(localStorage.getItem("hb_history") || "{}");
+
+const today = new Date().toLocaleDateString("en-CA");
+
+function save(){
+localStorage.setItem("hb_habits",JSON.stringify(habits));
+localStorage.setItem("hb_water",water);
+localStorage.setItem("hb_reading",reading);
+localStorage.setItem("hb_history",JSON.stringify(history));
+}
+
+function renderHabits(){
+$("habitList").innerHTML="";
+habits.forEach((habit,index)=>{
+const row=document.createElement("div");
+row.className="habit";
+
+const check=document.createElement("input");
+check.type="checkbox";
+check.checked=habit.done;
+check.addEventListener("change",()=>{
+habits[index].done=check.checked;
+save();
+renderAll();
+});
+
+const name=document.createElement("span");
+name.textContent=habit.name;
+if(habit.done) name.style.textDecoration="line-through";
+
+const del=document.createElement("button");
+del.className="delete";
+del.textContent="✕";
+del.addEventListener("click",()=>{
+habits.splice(index,1);
+save();
+renderAll();
+});
+
+row.append(check,name,del);
+$("habitList").appendChild(row);
+});
+}
+
+function updateProgress(){
+const total=habits.length;
+const done=habits.filter(h=>h.done).length;
+const percent=total?Math.round(done/total*100):0;
+
+$("percent").textContent=percent+"%";
+$("completed").textContent=done;
+$("total").textContent=total;
+$("progressFill").style.width=percent+"%";
+
+$("progressMessage").textContent=
+percent===100&&total?"Amazing! You did it! 🌸":
+percent>=50?"You're doing great. Keep going! 🌷":
+"Every little step counts! 🌱";
+
+history[today]=percent;
+save();
+}
+
+function updateWeek(){
+const chart=$("weekChart");
+chart.innerHTML="";
+const days=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const now=new Date();
+
+for(let i=6;i>=0;i--){
+const date=new Date(now);
+date.setDate(now.getDate()-i);
+const key=date.toLocaleDateString("en-CA");
+const value=key===today?
+(habits.length?Math.round(habits.filter(h=>h.done).length/habits.length*100):0):
+(history[key]||0);
+
+const item=document.createElement("div");
+item.className="day";
+
+const bar=document.createElement("div");
+bar.className="bar";
+
+const fill=document.createElement("div");
+fill.className="barfill";
+fill.style.height=value+"%";
+bar.appendChild(fill);
+
+const label=document.createElement("p");
+label.textContent=days[date.getDay()];
+
+item.append(bar,label);
+chart.appendChild(item);
+}
+}
+
+function updateWater(){
+$("waterCount").textContent=water+" / 8";
+$("waterFill").style.width=(water/8*100)+"%";
+$("badge3").textContent=water>=8?"💧":"🔒";
+}
+
+function updateReading(){
+$("readingResult").textContent="Your reading time: "+reading+" minutes 📚";
+}
+
+function updateBadges(){
+$("badge1").textContent=habits.length>0?"🌱":"🔒";
+$("badge2").textContent=habits.length>0&&habits.every(h=>h.done)?"🏆":"🔒";
+}
+
+function renderAll(){
+renderHabits();
+updateProgress();
+updateWeek();
+updateWater();
+updateReading();
+updateBadges();
+}
+
+$("addHabit").addEventListener("click",()=>{
+const value=$("habitInput").value.trim();
+if(!value)return;
+habits.push({name:value,done:false});
+$("habitInput").value="";
+save();
+renderAll();
+});
+
+$("habitInput").addEventListener("keydown",e=>{
+if(e.key==="Enter")$("addHabit").click();
+});
+
+$("waterPlus").addEventListener("click",()=>{
+water=Math.min(8,water+1);
+save();
+updateWater();
+});
+
+$("waterMinus").addEventListener("click",()=>{
+water=Math.max(0,water-1);
+save();
+updateWater();
+});
+
+$("saveReading").addEventListener("click",()=>{
+reading=Math.max(0,Number($("readingInput").value)||0);
+save();
+updateReading();
+});
+
+$("themeBtn").addEventListener("click",()=>{
+document.body.classList.toggle("dark");
+const dark=document.body.classList.contains("dark");
+$("themeBtn").textContent=dark?"☀️ Light Mode":"🌙 Dark Mode";
+localStorage.setItem("hb_dark",dark);
+});
+
+if(localStorage.getItem("hb_dark")==="true"){
+document.body.classList.add("dark");
+$("themeBtn").textContent="☀️ Light Mode";
+}
+
+renderAll();
+</script>
+</body>
+</html>
